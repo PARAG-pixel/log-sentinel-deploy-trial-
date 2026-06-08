@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sentinelai
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: TOKEN_THRESHOLD
+        value: 50000
+      - key: RESTRICTED_RESOURCES
+        value: server-prod-01,server-prod-02,database-core,vault-secrets,admin-panel
+      - key: DEFAULT_ADMINS
+        value: parag,aliza
+      - key: PYTHON_VERSION
+        value: 3.11.0

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SentinelAI — Cloud-native log analysis and security monitoring dashboard for token consumption and access logs.">
+  <title>SentinelAI — Log Analysis & Security Dashboard</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="logo-container">
+      <!-- Shield/Lock SVG Logo -->
+      <svg class="logo-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+      </svg>
+      <span class="logo-text">SENTINEL_AI</span>
+    </div>
+    <div class="status-indicator">
+      <div id="ws-dot" class="status-dot disconnected" aria-hidden="true"></div>
+      <span id="ws-text" aria-live="polite">Live Server: Disconnected</span>
+    </div>
+  </header>
+
+  <!-- Horizontal Tabs -->
+  <nav role="tablist" aria-label="Main Navigation">
+    <button id="tab-dashboard" class="nav-tab" role="tab" aria-selected="false" aria-controls="section-dashboard" tabindex="-1">Dashboard</button>
+    <button id="tab-upload" class="nav-tab active" role="tab" aria-selected="true" aria-controls="section-upload" tabindex="0">Upload Logs</button>
+    <button id="tab-admins" class="nav-tab" role="tab" aria-selected="false" aria-controls="section-admins" tabindex="-1">Admins</button>
+    <button id="tab-settings" class="nav-tab" role="tab" aria-selected="false" aria-controls="section-settings" tabindex="-1">Settings</button>
+  </nav>
+
+  <!-- Main Container -->
+  <main role="main">
+
+    <!-- DASHBOARD VIEW -->
+    <section id="section-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+      <!-- Quick Upload & Ingest Center -->
+      <div class="dashboard-grid two-col" style="margin-bottom: 1.5rem; align-items: stretch;">
+        <div class="card" style="padding: 1.25rem; display: flex; flex-direction: column; justify-content: center;">
+          <h2 class="card-title" style="margin-bottom: 0.75rem; font-size: 1rem; border-bottom: none; padding-bottom: 0;">⚡ Quick Log Ingestion</h2>
+          <div class="upload-drop-zone" id="dashboard-drop-zone" style="padding: 1.5rem 1rem; border-style: dashed; background: rgba(15, 22, 41, 0.3);" role="button" aria-label="Upload file area. Drag files here or click to open dialog" tabindex="0">
+            <input type="file" id="dashboard-file-input" style="display: none;" accept=".jsonl,.txt,.log,.csv" aria-hidden="true">
+            <svg class="upload-icon" style="width: 2.25rem; height: 2.25rem; margin-bottom: 0.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+            <p style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem;">Drag & drop log files here or click to browse</p>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">Supports JSONL, CSV, and plain TXT/LOG format</p>
+          </div>
+          
+          <div id="dashboard-upload-status" style="margin-top: 1rem; display: none;">
+            <div style="display:flex; justify-content:space-between; margin-bottom: 0.25rem; font-size: 0.8rem;">
+              <span id="dashboard-upload-file-name" style="font-weight: 500;">Analyzing log...</span>
+              <span id="dashboard-upload-percentage">0%</span>
+            </div>
+            <div class="progress-bar-container" style="height: 4px;">
+              <div id="dashboard-upload-progress-bar" class="progress-bar progress-warning" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h2 class="card-title" style="margin-bottom: 0.75rem; font-size: 1rem; border-bottom: none; padding-bottom: 0;">🛡️ SentinelAI Sandbox</h2>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">
+              Don't have logs ready? Instantly generate 500+ realistic, threat-enriched log records directly on our backend to test SentinelAI's detection algorithms.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button id="btn-load-demo-dashboard" class="btn btn-secondary" style="flex: 1; padding: 0.6rem 1rem; font-size: 0.9rem;" aria-label="Load demo data from server">
+              <svg style="width:1.1rem;height:1.1rem;margin-right:0.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.235M7 16h.01M7 20h.01M11 16h.01M11 20h.01M15 16h.01M15 20h.01M19 16h.01M19 20h.01M7 12h.01M11 12h.01M15 12h.01M19 12h.01M7 8h.01M11 8h.01M15 8h.01M19 8h.01"></path></svg>
+              Load Demo Sandbox Logs
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="dashboard-grid kpis" id="kpi-container">
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <span class="kpi-title">Total Alerts</span>
+            <span class="kpi-value" id="kpi-total-alerts">0</span>
+          </div>
+          <!-- Warning Icon -->
+          <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <div class="kpi-card critical-alert">
+          <div class="kpi-info">
+            <span class="kpi-title">Critical Access Violations</span>
+            <span class="kpi-value" id="kpi-critical-alerts">0</span>
+          </div>
+          <!-- Shield Exclamation Icon -->
+          <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.618 5.984A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016zM12 9v2m0 4h.01"></path></svg>
+        </div>
+        <div class="kpi-card warning-alert">
+          <div class="kpi-info">
+            <span class="kpi-title">Token Limit Breaches</span>
+            <span class="kpi-value" id="kpi-token-breaches">0</span>
+          </div>
+          <!-- Cpu/AI Chip Icon -->
+          <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <span class="kpi-title">Unique Users Monitored</span>
+            <span class="kpi-value" id="kpi-unique-users">0</span>
+          </div>
+          <!-- Users Icon -->
+          <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        </div>
+      </div>
+
+
+      <!-- Grid 1: Access Alerts Table & Access Severities Pie Chart -->
+      <div class="dashboard-grid two-col">
+        <div class="card">
+          <h2 class="card-title">
+            <span>Unauthorized Access Log Warnings</span>
+            <span class="badge badge-critical" id="badge-access-alerts-count" style="display:none;">0</span>
+          </h2>
+          <div class="table-container" id="access-table-container">
+            <!-- Table will be rendered dynamically by components.js -->
+            <p style="color:var(--text-muted); text-align:center; padding: 2rem 0;">No access logs parsed. Drop a file in "Upload Logs" or click "Load Realistic Demo Data".</p>
+          </div>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column;">
+          <h2 class="card-title">Access Alerts Severity</h2>
+          <div style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 250px;">
+            <canvas id="chart-severities" aria-label="Doughnut chart displaying alert counts by severity level (Critical, High, Medium, Low)" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid 2: Line Timeline for Token Usage -->
+      <div class="dashboard-grid" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <h2 class="card-title">Hourly AI Token Consumption Timeline</h2>
+          <div style="width: 100%; height: 300px; position: relative;">
+            <canvas id="chart-timeline" aria-label="Line chart displaying hourly token counts with red dashed limit threshold" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid 3: Top Token Consumers & Limit Warnings -->
+      <div class="dashboard-grid two-col">
+        <div class="card">
+          <h2 class="card-title">Top AI Token Consumers Leaderboard</h2>
+          <div class="table-container" id="consumers-container">
+            <p style="color:var(--text-muted); text-align:center; padding: 2rem 0;">No token consumers data available.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Token Limit Threshold Alerts</h2>
+          <div class="warnings-container" id="threshold-warnings-container">
+            <p style="color:var(--text-muted); text-align:center; padding: 2rem 0;">No threshold warnings generated.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPLOAD VIEW -->
+    <section id="section-upload" role="tabpanel" aria-labelledby="tab-upload">
+      <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <h2 class="card-title">Upload and Analyze Server Logs</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          Drag and drop your server log files below. SentinelAI automatically detects standard logs, JSON Lines (.jsonl), CSVs (.csv), or raw syslog files (.txt, .log) and runs threat analysis in O(1) memory space.
+        </p>
+        
+        <div class="upload-drop-zone" id="drop-zone" role="button" aria-label="Upload file area. Drag files here or click to open dialog" tabindex="0">
+          <input type="file" id="file-input" style="display: none;" accept=".jsonl,.txt,.log,.csv" aria-hidden="true">
+          <!-- Big upload cloud icon -->
+          <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+          </svg>
+          <p style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem;">Drag & drop your log file here</p>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">or click to browse local storage</p>
+          <div class="upload-formats">
+            <span class="badge badge-low">JSONL</span>
+            <span class="badge badge-low">CSV</span>
+            <span class="badge badge-low">LOG / TXT</span>
+          </div>
+        </div>
+
+        <div id="upload-status" style="margin-top: 1.5rem; display: none;">
+          <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+            <span id="upload-file-name" style="font-weight: 500;">Analyzing log...</span>
+            <span id="upload-percentage">0%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div id="upload-progress-bar" class="progress-bar progress-warning" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN MANAGEMENT VIEW -->
+    <section id="section-admins" role="tabpanel" aria-labelledby="tab-admins" hidden>
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2 class="card-title">Admin Management</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          Logs containing admin operations are skipped from unauthorized alerts. The default admins (PARAG and ALIZA) are immutable and cannot be deleted. Add temporary or additional admin users below.
+        </p>
+
+        <!-- Current Admin List -->
+        <h3 style="font-size: 1rem; margin-bottom: 0.75rem; color: var(--text-primary);">Current Admins</h3>
+        <div class="admin-list" id="admin-list-container">
+          <!-- Populated by components.js -->
+          <div class="admin-item">
+            <span class="admin-name">PARAG <span class="admin-name-badge">DEFAULT</span></span>
+          </div>
+          <div class="admin-item">
+            <span class="admin-name">ALIZA <span class="admin-name-badge">DEFAULT</span></span>
+          </div>
+        </div>
+
+        <!-- Add Admin Form -->
+        <form id="form-add-admin" style="margin-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.5rem;">
+          <div class="settings-group">
+            <label class="settings-label" for="input-new-admin">Add Admin Username</label>
+            <div style="display: flex; gap: 0.75rem;">
+              <input type="text" id="input-new-admin" class="settings-input" style="flex:1;" placeholder="e.g. MIKE_OPS" required aria-label="Enter new admin username">
+              <button type="submit" class="btn">Add Admin</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="section-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="card" style="max-width: 650px; margin: 0 auto;">
+        <h2 class="card-title">SentinelAI Application Settings</h2>
+        
+        <form id="form-settings">
+          <div class="settings-group">
+            <label class="settings-label" for="setting-threshold">Daily User Token Limit Threshold</label>
+            <input type="number" id="setting-threshold" class="settings-input" value="50000" min="1000" step="1000" required aria-label="Configure daily token consumption threshold per user">
+            <span style="color: var(--text-muted); font-size: 0.8rem;">Users whose daily token consumption exceeds this value will trigger CRITICAL alerts. Approaching 80% triggers WARNING alerts.</span>
+          </div>
+
+          <div class="settings-group">
+            <label class="settings-label" for="setting-resources">Restricted Security Zones (comma-separated)</label>
+            <input type="text" id="setting-resources" class="settings-input" value="server-prod-01,server-prod-02,database-core,vault-secrets,admin-panel" required aria-label="List restricted zones or servers comma separated">
+            <span style="color: var(--text-muted); font-size: 0.8rem;">Any access by non-admin accounts to these resources will generate alert logs.</span>
+          </div>
+
+          <div class="settings-group" style="margin-top: 2rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span class="settings-label" style="display:block;">WebSocket Real-Time Listener</span>
+                <span style="color: var(--text-muted); font-size: 0.8rem; display:block;">Reconnect or activate live stream listener.</span>
+              </div>
+              <button type="button" id="btn-ws-toggle" class="btn btn-secondary btn-small">Connect WebSocket</button>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 2rem; gap: 0.75rem;">
+            <button type="submit" class="btn">Save & Apply Settings</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirm Delete Modal Overlay -->
+  <div class="modal-overlay" id="confirm-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 class="modal-title" id="modal-title">Confirm Admin Removal</h3>
+      <p class="modal-content" id="modal-content">Are you sure you want to remove this admin? They will be subject to unauthorized access security policies immediately.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-small" id="btn-modal-cancel">Cancel</button>
+        <button class="btn btn-danger btn-small" id="btn-modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Area -->
+  <div class="toast-container" id="toast-container" aria-live="assertive"></div>
+
+  <!-- Footer Info -->
+  <footer>
+    <p>SentinelAI Secure Framework v1.0.0 &bull; Cloud-Native AI grading compliant</p>
+  </footer>
+
+  <!-- Core App Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

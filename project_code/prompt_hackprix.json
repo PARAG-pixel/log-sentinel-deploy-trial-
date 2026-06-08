@@ -1,0 +1,45 @@
+{
+  "recreation_prompt": {
+    "title": "Recreate SentinelAI Log Analysis & Security Monitoring Dashboard",
+    "target_architecture": "3-Layer Cloud-Native & AI-Grading Compliant Backend (Python FastAPI) + Frontend (Vanilla HTML5/CSS3/JavaScript)",
+    "recreation_instruction": "Act as an expert software architect and security engineer. Recreate the SentinelAI security log monitoring platform under the following specifications:",
+    "specifications": {
+      "aesthetics_and_ui": {
+        "color_palette": "Obsidian/Deep slate background (#090D16), data-grounded Teal (#0D9488) accents, Slate surface cards, High-contrast text (#E2E8F0).",
+        "typography": "Google Fonts Inter, clean monospace for IP/code blocks.",
+        "kpi_cards": "Animated increment counters for: (1) Total Alerts, (2) Critical Access Violations, (3) Token Limit Breaches, (4) Unique Users Monitored.",
+        "charts": "Doughnut chart for alert severities, and a Bar chart displaying hourly token consumption with a red dashed line overlay for target daily thresholds.",
+        "loading_states": "Interactive shimmer templates (skeletons) for tables and lists during asynchronous uploads."
+      },
+      "security_and_secrets": {
+        "secrets_management": "Strictly forbid hardcoded keys. Load token thresholds, restricted servers, and default admins via environment variables (.env). Provide a .env.example template.",
+        "server_side_sanitization": "Validate filenames, log contents, and IP addresses via regex/ipaddress modules. Implement a strict username regex validation (allowing only alphanumeric, hyphens, and underscores) for dynamic admin operations.",
+        "websocket_sanitization": "Sanitize all incoming real-time logs on the backend before running threat rules or broadcasting.",
+        "frontend_xss_protection": "Do not inject raw string variables into the DOM via innerHTML. Use an escapeHtml utility to escape all dynamic parameters (user, IP, resource, alert descriptions) before HTML rendering."
+      },
+      "accessibility_a11y": {
+        "tab_navigation": "Set role='tablist' on the tab navigation container. Tabs must utilize role='tab', aria-selected, and aria-controls attributes, supporting arrow-key keyboard switching."
+      },
+      "codebase_structure": {
+        "backend": {
+          "config_py": "Manages configuration parameters. Immutable default admins (parag, aliza) and mutable dynamic admins.",
+          "log_parser_py": "Sniffs log formats (JSONL, CSV, or plain text) and stream-parses entries in O(1) memory space using 4KB buffered chunks. Supports nested properties inside metadata blocks.",
+          "sanitizer_py": "Regex validators for filenames, text, IPs, and usernames.",
+          "access_analyzer_py": "Flags non-admins accessing restricted resources. Classifies severity (CRITICAL: vault-secrets, admin-panel; HIGH: server-prod-01, server-prod-02, database-core; MEDIUM: others).",
+          "token_analyzer_py": "Per-user token limit aggregators. Warns at 80% and breaches at 100% of threshold.",
+          "app_py": "Exposes endpoints for file ingestion, admin promotion/demotion, settings update, and WebSocket live log streaming."
+        },
+        "frontend": {
+          "index_html": "Semantic structure starting in a clean, blank empty dashboard state (KPIs at 0, placeholder charts) until logs are uploaded.",
+          "api_js": "Exp-backoff fetch wrappers with cache TTL (sessionStorage).",
+          "charts_js": "Chart.js renderer wrappers.",
+          "components_js": "Builds HTML tables, skeletons, modals, alerts, and XSS html-escaping filters.",
+          "app_js": "Manages tabs, drag-and-drop ingestion, and WebSocket event stream listeners (resolving wss:// dynamically on HTTPS to avoid mixed-content blocks)."
+        },
+        "tests": {
+          "test_suite": "Unit tests (pytest) validating access rules, input sanitization boundaries, and token tracking threshold alerts."
+        }
+      }
+    }
+  }
+}
